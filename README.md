@@ -1,7 +1,7 @@
 <h1 align="center">
     <br>
     <a href="https://easyappointments.org">
-        <img src="https://raw.githubusercontent.com/alextselegidis/easyappointments-wordpress-plugin/master/assets/icon-128x128.png" alt="Easy!Appointments" width="128">
+        <img src="assets/icon-128x128.gif" alt="Easy!Appointments" width="128">
     </a>
     <br>
     Easy!Appointments - WordPress Plugin
