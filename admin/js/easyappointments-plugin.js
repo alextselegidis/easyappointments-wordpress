@@ -123,6 +123,28 @@
     }
 
     /**
+     * Show the outcome of a connect / verify request: its warnings if the server found problems with the
+     * installation, the success message otherwise.
+     *
+     * @param {object} response
+     * @param {string} successMessage
+     */
+    function showConnectionResult(response, successMessage) {
+        var warnings = (response && response.data && response.data.warnings) || [];
+
+        if (!warnings.length) {
+            return showSuccessMessage(successMessage);
+        }
+
+        showErrorMessage({
+            title: EasyappointmentsConfig.Lang.ConnectWarningTitle,
+            message: warnings.map(function (warning) {
+                return $('<div>').text(warning).html();
+            }).join('<br><br>')
+        });
+    }
+
+    /**
      * Toggle the visibility of the action buttons.
      *
      * @param {boolean} connectionStatus  true = connected, false = disconnected
@@ -146,7 +168,8 @@
         handleAjaxFailure:    handleAjaxFailure,
         toggleActionButtons:  toggleActionButtons,
         showErrorMessage:     showErrorMessage,
-        showSuccessMessage:   showSuccessMessage
+        showSuccessMessage:   showSuccessMessage,
+        showConnectionResult: showConnectionResult
     };
 
 })(jQuery);

@@ -29,3 +29,8 @@
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
+
+delete_option( 'easyappointments_url' );
+delete_option( 'easyappointments_path' );
+delete_option( 'easyappointments_connected_at' );
+delete_option( 'easyappointments_review_dismissed' );

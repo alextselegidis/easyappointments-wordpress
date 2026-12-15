@@ -24,3 +24,9 @@
         min-height: 1400px;
     }
 }
+
+.easyappointments-notice {
+    padding: 16px;
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+}

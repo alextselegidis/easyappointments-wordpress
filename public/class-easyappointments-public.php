@@ -106,51 +106,55 @@ class Easyappointments_Public
 
     public function init()
     {
+        add_shortcode('easyappointments', [__CLASS__, 'render']);
+    }
 
-        add_shortcode('easyappointments', function ($attributes) {
+    /**
+     * Render the booking form iframe. Shared by the shortcode, the Gutenberg block and the Elementor widget.
+     *
+     * @param array|string $attributes width, height, style, provider, service.
+     *
+     * @return string
+     */
+    public static function render($attributes)
+    {
+        $attributes = is_array($attributes) ? $attributes : [];
+        $url = get_option('easyappointments_url');
 
-            $url = get_option('easyappointments_url');
-
-            if (empty($url)) {
-                return ''; // There are no options set so do not proceed with the operation.
+        if (empty($url)) {
+            // Visitors see nothing, but whoever is building the page needs to know why the form is missing.
+            if (!current_user_can('edit_posts')) {
+                return '';
             }
 
-            $attributes = is_array($attributes) ? $attributes : [];
+            return sprintf(
+                '<p class="easyappointments-notice">%s <a href="%s">%s</a></p>',
+                esc_html__('Easy!Appointments: the booking form will appear here once the plugin is connected to your installation.', 'easyappointments'),
+                esc_url(admin_url('admin.php?page=easyappointments-settings')),
+                esc_html__('Connect now', 'easyappointments')
+            );
+        }
 
-            $query_data = [];
+        $query_data = [];
 
-            if (!empty($attributes['provider'])) {
-                $query_data['provider'] = absint( $attributes['provider'] );
+        foreach (['provider', 'service'] as $key) {
+            if (!empty($attributes[$key])) {
+                $query_data[$key] = absint($attributes[$key]);
             }
+        }
 
-            if (!empty($attributes['service'])) {
-                $query_data['service'] = absint( $attributes['service'] );
-            }
+        if (!empty($query_data)) {
+            $url = add_query_arg($query_data, $url);
+        }
 
-            if (!empty($query_data)) {
-                if (strpos($url, '?') === false) {
-                    $url .= '?';
-                }
-
-                $url .= http_build_query($query_data);
-            }
-
-            $width = isset($attributes['width']) ? $attributes['width'] : '100%';
-            $height = isset($attributes['height']) ? $attributes['height'] : '1000px';
-            $style = isset($attributes['style']) ? sanitize_text_field( $attributes['style'] ) : '';
-
-            return "
-                <iframe
-                    class='easyappointments-iframe'
-                    src='" . esc_attr($url) . "'
-                    width='" . esc_attr($width) . "'
-                    height='" . esc_attr($height) . "'
-                    style='" . esc_attr($style) . "'
-                >
-                </iframe>
-            ";
-        });
-
+        return sprintf(
+            '<iframe class="easyappointments-iframe" src="%s" width="%s" height="%s" style="%s" title="%s"></iframe>',
+            esc_url($url),
+            esc_attr(!empty($attributes['width']) ? $attributes['width'] : '100%'),
+            esc_attr(!empty($attributes['height']) ? $attributes['height'] : '1000px'),
+            esc_attr(!empty($attributes['style']) ? $attributes['style'] : ''),
+            esc_attr__('Book an appointment', 'easyappointments')
+        );
     }
 
 }

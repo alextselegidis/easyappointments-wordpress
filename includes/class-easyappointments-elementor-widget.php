@@ -121,43 +121,10 @@ class Easyappointments_Elementor_Widget extends \Elementor\Widget_Base {
      * Render the widget output on the frontend.
      */
     protected function render() {
-        $settings = $this->get_settings_for_display();
-        $url      = get_option( 'easyappointments_url' );
+        $settings          = $this->get_settings_for_display();
+        $settings['style'] = $settings['iframe_style'];
 
-        if ( empty( $url ) ) {
-            if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
-                echo '<p style="padding:16px;background:#fff3cd;border-left:4px solid #ffc107;">'
-                    . esc_html__( 'Easy!Appointments: no booking URL configured. Go to Easy!Appts → Settings to connect your installation.', 'easyappointments' )
-                    . '</p>';
-            }
-            return;
-        }
-
-        $query_data = [];
-
-        if ( ! empty( $settings['provider'] ) ) {
-            $query_data['provider'] = intval( $settings['provider'] );
-        }
-
-        if ( ! empty( $settings['service'] ) ) {
-            $query_data['service'] = intval( $settings['service'] );
-        }
-
-        if ( ! empty( $query_data ) ) {
-            $url .= ( strpos( $url, '?' ) === false ? '?' : '&' ) . http_build_query( $query_data );
-        }
-
-        $width       = ! empty( $settings['width'] )        ? $settings['width']        : '100%';
-        $height      = ! empty( $settings['height'] )       ? $settings['height']       : '1000px';
-        $iframe_style = ! empty( $settings['iframe_style'] ) ? $settings['iframe_style'] : '';
-
-        printf(
-            '<iframe class="easyappointments-iframe" src="%s" width="%s" height="%s" style="%s" frameborder="0" allowtransparency="true"></iframe>',
-            esc_attr( $url ),
-            esc_attr( $width ),
-            esc_attr( $height ),
-            esc_attr( $iframe_style )
-        );
+        echo Easyappointments_Public::render( $settings ); // Escaped inside render().
     }
 
     /**

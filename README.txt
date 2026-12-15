@@ -1,12 +1,12 @@
-=== Easy!Appointments ===
+=== Easy!Appointments – Appointment Booking & Scheduling Calendar ===
 
 Contributors: alextselegidis
 Donate link: https://alextselegidis.com
-Tags: appointments, booking, appointment-booking, scheduling, calendar
+Tags: appointments, booking, appointment-booking, scheduling, booking-system
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 5.6
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -206,6 +206,17 @@ If your language is missing from either list, contributions are very welcome. Wr
 
 == Changelog ==
 
+= 1.5.3 =
+
+* Check the URL on Connect and warn when it is unreachable, is not an Easy!Appointments booking page, or blocks embedding (X-Frame-Options).
+* Show a notice on the Dashboard and Plugins screens until the plugin is connected.
+* Show editors a "connect now" placeholder instead of an empty space when the booking form is placed before connecting.
+* Share one renderer between the shortcode, block and Elementor widget, so all three behave the same.
+* Fix the Settings link on the Plugins screen when the plugin folder is not named easyappointments-wordpress.
+* Connect by pressing Enter in the URL field.
+* Add a step-by-step guide for installing the Easy!Appointments engine to the settings page.
+* Remove the plugin's options on uninstall.
+
 = 1.5.2 =
 
 * Add translations for German, Spanish, French, Italian, Dutch and Brazilian Portuguese, and rewrite the Czech, Greek and Russian ones, which still targeted admin screens removed in 1.5.0.
@@ -293,6 +304,9 @@ If your language is missing from either list, contributions are very welcome. Wr
 * Shipped with Easy!Appointments v1.1.1
 
 == Upgrade Notice ==
+
+= 1.5.3 =
+Warns you on Connect if the booking form would not load, and shows a placeholder instead of a blank space on unconnected pages.
 
 = 1.5.2 =
 Fixes the booking form being cut off on phones. The form now resizes to fit instead of scrolling inside a fixed height.

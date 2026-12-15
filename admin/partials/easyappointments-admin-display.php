@@ -20,6 +20,28 @@
         <img class="ea-loading hidden" src="<?php echo esc_url( admin_url( 'images/wpspin_light-2x.gif' ) ); ?>" alt="Loading">
     </div>
 
+    <!-- Step 0: Install the engine (open until connected, as that is where new users get stuck) -->
+    <details class="ea-card ea-collapsible" <?php echo get_option( 'easyappointments_url' ) ? '' : 'open'; ?>>
+        <summary class="ea-card-header ea-collapsible-header">
+            <div class="ea-step-badge">?</div>
+            <h2><?php _e( 'Don\'t have Easy!Appointments installed yet? Start here (about 10 minutes)', 'easyappointments' ) ?></h2>
+            <span class="ea-collapsible-chevron dashicons dashicons-arrow-down-alt2"></span>
+        </summary>
+        <div class="ea-card-body">
+            <p><?php _e( 'Easy!Appointments is the free booking engine that holds your calendar, services and staff. Install it once on the same hosting as WordPress, then connect it below. If you can install WordPress, you can install this.', 'easyappointments' ) ?></p>
+            <ol>
+                <li><?php printf( __( 'Download the latest release from %s.', 'easyappointments' ), '<a href="https://easyappointments.org" target="_blank" rel="noopener">easyappointments.org</a>' ) ?></li>
+                <li><?php _e( 'In your hosting panel (cPanel, Plesk, etc.) create a new MySQL database and a user for it. Note the database name, username and password.', 'easyappointments' ) ?></li>
+                <li><?php printf( __( 'Upload and unzip the files into a folder next to WordPress, named %s.', 'easyappointments' ), '<code>easyappointments</code>' ) ?></li>
+                <li><?php printf( __( 'Rename %1$s to %2$s and fill in %3$s (%4$s) and your database details.', 'easyappointments' ), '<code>config-sample.php</code>', '<code>config.php</code>', '<code>BASE_URL</code>', '<code>' . esc_html( get_site_url() . '/easyappointments' ) . '</code>' ) ?></li>
+                <li><?php _e( 'Open that address in your browser, finish the setup wizard, then paste the same address in step 1 below.', 'easyappointments' ) ?></li>
+            </ol>
+            <p class="description">
+                <?php printf( __( 'Want to see it first? Try the %1$s. Stuck? Read the %2$s or write to %3$s.', 'easyappointments' ), '<a href="https://demo.easyappointments.org" target="_blank" rel="noopener">' . __( 'live demo', 'easyappointments' ) . '</a>', '<a href="https://easyappointments.org/documentation" target="_blank" rel="noopener">' . __( 'documentation', 'easyappointments' ) . '</a>', '<a href="mailto:info@alextselegidis.com">info@alextselegidis.com</a>' ) ?>
+            </p>
+        </div>
+    </details>
+
     <!-- Step 1: Connect -->
     <div class="ea-card">
         <div class="ea-card-header">

@@ -41,7 +41,7 @@
             EasyappointmentsPlugin.toggleActionButtons(connected);
 
             if (connected) {
-                EasyappointmentsPlugin.showSuccessMessage(EasyappointmentsConfig.Lang.VerificationSuccess);
+                EasyappointmentsPlugin.showConnectionResult(response, EasyappointmentsConfig.Lang.VerificationSuccess);
             } else {
                 EasyappointmentsPlugin.handleAjaxException(response.exception);
             }

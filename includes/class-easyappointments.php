@@ -165,12 +165,14 @@ class Easyappointments {
 		$plugin_admin = new Easyappointments_Admin( $this->get_plugin_name(), $this->get_version() );
 
         $this->loader->add_action( 'admin_menu', $plugin_admin, 'menu' );
+        $this->loader->add_action( 'admin_notices', $plugin_admin, 'connect_notice' );
+        $this->loader->add_action( 'admin_init', $plugin_admin, 'dismiss_review_notice' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
         $this->loader->add_action( 'wp_ajax_easyappointments_connect', $plugin_admin, 'connect' );
         $this->loader->add_action( 'wp_ajax_easyappointments_disconnect', $plugin_admin, 'disconnect' );
         $this->loader->add_action( 'wp_ajax_easyappointments_verify_state', $plugin_admin, 'verify_state' );
-        $this->loader->add_filter( 'plugin_action_links_easyappointments-wordpress/easyappointments.php', $plugin_admin, 'add_settings_link' );
+        $this->loader->add_filter( 'plugin_action_links_' . plugin_basename( dirname( __DIR__ ) . '/easyappointments.php' ), $plugin_admin, 'add_settings_link' );
 
         $plugin_block = new Easyappointments_Block();
         $this->loader->add_action( 'init', $plugin_block, 'register' );

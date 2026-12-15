@@ -89,6 +89,7 @@ class Easyappointments_Admin {
                 'DisconnectPrompt'       => __( 'Are you sure that you want to disconnect?', 'easyappointments' ),
                 'VerificationSuccess'    => __( 'Easy!Appointments connection is active! Embed the booking form using the [easyappointments] shortcode, the Gutenberg block, or the Elementor widget.', 'easyappointments' ),
                 'VerificationFailure'    => __( 'Easy!Appointments connection seems to be broken! Make sure Easy!Appointments files are located in the target directory.', 'easyappointments' ),
+                'ConnectWarningTitle'    => __( 'Connected, but the booking form may not load', 'easyappointments' ),
                 'ErrorTitle'             => __( 'Something went wrong', 'easyappointments' ),
                 'UnknownError'           => __( 'An unknown error occurred. Please try again.', 'easyappointments' ),
                 'ShowTechnicalDetails'   => __( 'Show technical details', 'easyappointments' ),
@@ -109,7 +110,7 @@ class Easyappointments_Admin {
 
             $this->check_capabilities();
 
-            $url = trim( sanitize_text_field( $_POST['url'] ) );
+            $url = isset( $_POST['url'] ) ? untrailingslashit( esc_url_raw( trim( wp_unslash( $_POST['url'] ) ) ) ) : '';
 
             if ( empty( $url ) ) {
                 throw new Exception( __( 'No URL value provided.', 'easyappointments' ) );
@@ -120,8 +121,9 @@ class Easyappointments_Admin {
             }
 
             update_option( 'easyappointments_url', $url );
+            add_option( 'easyappointments_connected_at', time() );
 
-            wp_send_json_success();
+            wp_send_json_success( [ 'warnings' => $this->check_url( $url ) ] );
 
         } catch ( Exception $e ) {
             wp_send_json( [
@@ -171,7 +173,7 @@ class Easyappointments_Admin {
                 throw new Exception( __( 'Invalid URL value detected.', 'easyappointments' ) );
             }
 
-            wp_send_json_success();
+            wp_send_json_success( [ 'warnings' => $this->check_url( $url ) ] );
 
         } catch ( Exception $e ) {
             wp_send_json( [
@@ -182,6 +184,51 @@ class Easyappointments_Admin {
                 ],
             ] );
         }
+    }
+
+    /**
+     * Request the booking page and report anything that would stop it from showing up inside the iframe.
+     *
+     * Problems are warnings, not errors: the server may not reach a URL that visitors can (e.g. a Docker
+     * "localhost"), so the URL is saved either way.
+     *
+     * @param string $url
+     *
+     * @return string[] Human readable warnings, empty when all looks fine.
+     */
+    private function check_url( $url ) {
+        $response = wp_remote_get( $url, [ 'timeout' => 10 ] );
+
+        if ( is_wp_error( $response ) ) {
+            return [
+                sprintf(
+                    /* translators: 1: URL, 2: error message */
+                    __( 'WordPress could not reach %1$s (%2$s). Open the URL in your browser to make sure it shows the booking page.', 'easyappointments' ),
+                    $url,
+                    $response->get_error_message()
+                ),
+            ];
+        }
+
+        $warnings = [];
+        $code     = wp_remote_retrieve_response_code( $response );
+
+        if ( $code >= 400 ) {
+            /* translators: 1: URL, 2: HTTP status code */
+            $warnings[] = sprintf( __( '%1$s responded with HTTP %2$d. Check that this is the public root URL of your Easy!Appointments installation.', 'easyappointments' ), $url, $code );
+        } elseif ( stripos( wp_remote_retrieve_body( $response ), 'book-appointment-wizard' ) === false ) {
+            /* translators: %s: URL */
+            $warnings[] = sprintf( __( '%s does not look like an Easy!Appointments booking page. Check that this is the public root URL of your installation.', 'easyappointments' ), $url );
+        }
+
+        $frame_options = strtoupper( (string) wp_remote_retrieve_header( $response, 'x-frame-options' ) );
+        $same_host     = wp_parse_url( $url, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST );
+
+        if ( strpos( $frame_options, 'DENY' ) !== false || ( strpos( $frame_options, 'SAMEORIGIN' ) !== false && ! $same_host ) ) {
+            $warnings[] = __( 'Your Easy!Appointments installation blocks being embedded in other sites (X-Frame-Options header), so the booking form will not load. Apply the fix described under "Easy!Appointments 1.6.0: Required Configuration" below.', 'easyappointments' );
+        }
+
+        return $warnings;
     }
 
     public function menu() {
@@ -200,6 +247,68 @@ class Easyappointments_Admin {
             'dashicons-calendar-alt'
         );
 
+    }
+
+    /**
+     * Point new users at the settings page until the plugin is connected.
+     */
+    public function connect_notice() {
+        $screen = get_current_screen();
+
+        if ( ! $this->can_manage_options() || ! $screen || ! in_array( $screen->id, [ 'plugins', 'dashboard' ], true ) ) {
+            return;
+        }
+
+        if ( get_option( 'easyappointments_url' ) ) {
+            $this->review_notice();
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
+            esc_html__( 'Easy!Appointments is almost ready: connect it to your installation to start taking bookings.', 'easyappointments' ),
+            esc_url( admin_url( 'admin.php?page=easyappointments-settings' ) ),
+            esc_html__( 'Connect now', 'easyappointments' )
+        );
+    }
+
+    /**
+     * Ask for a wordpress.org review once the plugin has been connected for a week.
+     *
+     * Ratings drive the plugin directory ranking, and happy users rarely think to leave one unprompted.
+     */
+    private function review_notice() {
+        $connected_at = (int) get_option( 'easyappointments_connected_at' );
+
+        if ( ! $connected_at ) {
+            // ponytail: sites connected before this option existed start their week now.
+            update_option( 'easyappointments_connected_at', time() );
+            return;
+        }
+
+        if ( get_option( 'easyappointments_review_dismissed' ) || time() - $connected_at < WEEK_IN_SECONDS ) {
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-info"><p>%s</p><p><a class="button button-primary" href="%s" target="_blank" rel="noopener">%s</a> <a class="button" href="%s">%s</a></p></div>',
+            esc_html__( 'Enjoying Easy!Appointments? A quick review on WordPress.org helps other businesses find it, and keeps it free.', 'easyappointments' ),
+            esc_url( 'https://wordpress.org/support/plugin/easyappointments/reviews/#new-post' ),
+            esc_html__( 'Leave a review', 'easyappointments' ),
+            esc_url( wp_nonce_url( add_query_arg( 'easyappointments_dismiss_review', '1' ), 'easyappointments_dismiss_review' ) ),
+            esc_html__( 'Don\'t show again', 'easyappointments' )
+        );
+    }
+
+    public function dismiss_review_notice() {
+        if ( empty( $_GET['easyappointments_dismiss_review'] ) || ! $this->can_manage_options() ) {
+            return;
+        }
+
+        check_admin_referer( 'easyappointments_dismiss_review' );
+        update_option( 'easyappointments_review_dismissed', 1 );
+        wp_safe_redirect( remove_query_arg( [ 'easyappointments_dismiss_review', '_wpnonce' ] ) );
+        exit;
     }
 
     public function add_settings_link( $links ) {

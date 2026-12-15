@@ -62,7 +62,7 @@
                     return EasyappointmentsPlugin.handleAjaxException(response.exception);
                 }
 
-                EasyappointmentsPlugin.showSuccessMessage(EasyappointmentsConfig.Lang.ConnectSuccessMessage);
+                EasyappointmentsPlugin.showConnectionResult(response, EasyappointmentsConfig.Lang.ConnectSuccessMessage);
                 EasyappointmentsPlugin.toggleActionButtons(true);
             })
             .fail(EasyappointmentsPlugin.handleAjaxFailure);
@@ -106,6 +106,12 @@
     // ------------------------------------------------------------------------
 
     $('#connect').on('click', connect);
+
+    $('#url').on('keydown', function (event) {
+        if (event.key === 'Enter') {
+            connect();
+        }
+    });
 
     $('#disconnect').on('click', disconnect);
 

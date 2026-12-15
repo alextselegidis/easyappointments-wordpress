@@ -13,10 +13,10 @@
  * @package           Easyappointments
  *
  * @wordpress-plugin
- * Plugin Name:       Easy!Appointments
+ * Plugin Name:       Easy!Appointments – Appointment Booking & Scheduling Calendar
  * Plugin URI:        https://easyappointments.org
  * Description:       Add appointment booking to your site with Easy!Appointments - no monthly fees, no per-booking charges, your data on your own server.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Requires at least: 5.0
  * Requires PHP:      5.6
  * Author:            Alex Tselegidis
@@ -37,7 +37,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'EASYAPPOINTMENTS_VERSION', '1.5.2' );
+define( 'EASYAPPOINTMENTS_VERSION', '1.5.3' );
 
 /**
  * The code that runs during plugin activation.
