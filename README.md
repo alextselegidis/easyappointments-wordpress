@@ -11,7 +11,8 @@
 <br>
 
 <h4 align="center">
-    Add a full appointment booking system to WordPress. No monthly fees, no per-booking charges, your data on your server.
+    Add a full appointment booking system to WordPress.<br>
+    No monthly fees, no per-booking charges, your data on your server.
 </h4>
 
 <p align="center">
